@@ -37,13 +37,13 @@ const SalesManagementSystem = () => {
     sortBy: sortBy,
     sortOrder: sortOrder,
     searchTerm: searchTerm,
-    customerRegion: filters.customerRegion || undefined,
-    gender: filters.gender || undefined,
-    ageRange: filters.ageRange || undefined,
-    productCategory: filters.productCategory || undefined,
-    paymentMethod: filters.paymentMethod || undefined,
-    orderStatus: filters.orderStatus || undefined,
-    tags: filters.tags || undefined,
+    customerRegion: filters.customerRegion?.length > 0 ? filters.customerRegion : undefined,
+    gender: filters.gender?.length > 0 ? filters.gender : undefined,
+    ageRange: filters.ageRange?.length > 0 ? filters.ageRange : undefined,
+    productCategory: filters.productCategory?.length > 0 ? filters.productCategory : undefined,
+    paymentMethod: filters.paymentMethod?.length > 0 ? filters.paymentMethod : undefined,
+    orderStatus: filters.orderStatus?.length > 0 ? filters.orderStatus : undefined,
+    tags: filters.tags?.length > 0 ? filters.tags : undefined,
     startDate: filters.startDate || undefined,
     endDate: filters.endDate || undefined
   };
@@ -175,13 +175,8 @@ const SalesManagementSystem = () => {
                       key={region}
                       id={region}
                       label={region}
-                      checked={filters.customerRegion === region}
-                      onChange={() =>
-                        handleFilterChange(
-                          'customerRegion',
-                          filters.customerRegion === region ? '' : region
-                        )
-                      }
+                      checked={filters.customerRegion?.includes(region) || false}
+                      onChange={() => handleFilterChange('customerRegion', region)}
                     />
                   ))}
                 </FilterGroup>
@@ -193,10 +188,8 @@ const SalesManagementSystem = () => {
                       key={gender}
                       id={gender}
                       label={gender}
-                      checked={filters.gender === gender}
-                      onChange={() =>
-                        handleFilterChange('gender', filters.gender === gender ? '' : gender)
-                      }
+                      checked={filters.gender?.includes(gender) || false}
+                      onChange={() => handleFilterChange('gender', gender)}
                     />
                   ))}
                 </FilterGroup>
@@ -208,10 +201,8 @@ const SalesManagementSystem = () => {
                       key={range}
                       id={range}
                       label={range}
-                      checked={filters.ageRange === range}
-                      onChange={() =>
-                        handleFilterChange('ageRange', filters.ageRange === range ? '' : range)
-                      }
+                      checked={filters.ageRange?.includes(range) || false}
+                      onChange={() => handleFilterChange('ageRange', range)}
                     />
                   ))}
                 </FilterGroup>
@@ -223,13 +214,8 @@ const SalesManagementSystem = () => {
                       key={category}
                       id={category}
                       label={category}
-                      checked={filters.productCategory === category}
-                      onChange={() =>
-                        handleFilterChange(
-                          'productCategory',
-                          filters.productCategory === category ? '' : category
-                        )
-                      }
+                      checked={filters.productCategory?.includes(category) || false}
+                      onChange={() => handleFilterChange('productCategory', category)}
                     />
                   ))}
                 </FilterGroup>
@@ -241,13 +227,8 @@ const SalesManagementSystem = () => {
                       key={method}
                       id={method}
                       label={method}
-                      checked={filters.paymentMethod === method}
-                      onChange={() =>
-                        handleFilterChange(
-                          'paymentMethod',
-                          filters.paymentMethod === method ? '' : method
-                        )
-                      }
+                      checked={filters.paymentMethod?.includes(method) || false}
+                      onChange={() => handleFilterChange('paymentMethod', method)}
                     />
                   ))}
                 </FilterGroup>
@@ -259,10 +240,8 @@ const SalesManagementSystem = () => {
                       key={tag}
                       id={tag}
                       label={tag}
-                      checked={filters.tags === tag}
-                      onChange={() =>
-                        handleFilterChange('tags', filters.tags === tag ? '' : tag)
-                      }
+                      checked={filters.tags?.includes(tag) || false}
+                      onChange={() => handleFilterChange('tags', tag)}
                     />
                   ))}
                 </FilterGroup>

@@ -1,5 +1,49 @@
-import React from 'react';
-import { Search, Filter, Calendar, DollarSign, Package } from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, Filter, Calendar, DollarSign, Package, ChevronDown } from 'lucide-react';
+import Checkbox from './Checkbox';
+
+const MultiSelectDropdown = ({ label, options, selected = [], onSelectionChange }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleCheckboxChange = (option) => {
+    const newSelected = selected.includes(option)
+      ? selected.filter(item => item !== option)
+      : [...selected, option];
+    onSelectionChange(newSelected);
+  };
+
+  const displayLabel = selected.length > 0 ? `${label} (${selected.length})` : label;
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent flex items-center justify-between gap-2 w-48 bg-white hover:bg-gray-50"
+      >
+        <span className="truncate">{displayLabel}</span>
+        <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+
+      {isOpen && (
+        <div className="absolute left-0 mt-1 w-56 max-w-xs bg-white border border-gray-300 rounded-md shadow-lg z-50 overflow-auto" style={{ maxHeight: '240px' }}>
+          <div className="py-1">
+            {options.map(option => (
+              <label key={option} className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selected.includes(option)}
+                  onChange={() => handleCheckboxChange(option)}
+                  className="w-4 h-4 text-blue-500 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                />
+                <span className="text-sm text-slate-700">{option}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const FiltersBar = ({
   regions,
@@ -13,76 +57,55 @@ const FiltersBar = ({
   onSortChange,
   onShowFilters
 }) => {
+  const handleMultiSelectChange = (filterType, values) => {
+    onFilterChange(filterType, values);
+  };
+
   return (
     <div className="flex flex-wrap gap-3 mb-6">
-      <select 
-        value={filters.customerRegion}
-        onChange={(e) => onFilterChange('customerRegion', e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-      >
-        <option value="">Customer Region</option>
-        {regions.map(region => (
-          <option key={region} value={region}>{region}</option>
-        ))}
-      </select>
+      <MultiSelectDropdown
+        label="Customer Region"
+        options={regions}
+        selected={filters.customerRegion || []}
+        onSelectionChange={(values) => handleMultiSelectChange('customerRegion', values)}
+        className="border-black"
+      />
       
-      <select 
-        value={filters.gender}
-        onChange={(e) => onFilterChange('gender', e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-      >
-        <option value="">Gender</option>
-        {genders.map(gender => (
-          <option key={gender} value={gender}>{gender}</option>
-        ))}
-      </select>
+      <MultiSelectDropdown
+        label="Gender"
+        options={genders}
+        selected={filters.gender || []}
+        onSelectionChange={(values) => handleMultiSelectChange('gender', values)}
+      />
       
-      <select 
-        value={filters.ageRange}
-        onChange={(e) => onFilterChange('ageRange', e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-      >
-        <option value="">Age Range</option>
-        <option value="18-25">18-25</option>
-        <option value="26-35">26-35</option>
-        <option value="36-45">36-45</option>
-        <option value="46+">46+</option>
-      </select>
+      <MultiSelectDropdown
+        label="Age Range"
+        options={['18-25', '26-35', '36-45', '46+']}
+        selected={filters.ageRange || []}
+        onSelectionChange={(values) => handleMultiSelectChange('ageRange', values)}
+      />
       
-      <select 
-        value={filters.productCategory}
-        onChange={(e) => onFilterChange('productCategory', e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-      >
-        <option value="">Product Category</option>
-        {productCategories.map(category => (
-          <option key={category} value={category}>{category}</option>
-        ))}
-      </select>
+      <MultiSelectDropdown
+        label="Product Category"
+        options={productCategories}
+        selected={filters.productCategory || []}
+        onSelectionChange={(values) => handleMultiSelectChange('productCategory', values)}
+      />
 
-      <select 
-        value={filters.tags}
-        onChange={(e) => onFilterChange('tags', e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-      >
-        <option value="">Tags</option>
-        {availableTags && availableTags.map(tag => (
-          <option key={tag} value={tag}>{tag}</option>
-        ))}
-      </select>
+      <MultiSelectDropdown
+        label="Tags"
+        options={availableTags || []}
+        selected={filters.tags || []}
+        onSelectionChange={(values) => handleMultiSelectChange('tags', values)}
+      />
       
-      <select 
-        value={filters.paymentMethod}
-        onChange={(e) => onFilterChange('paymentMethod', e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-      >
-        <option value="">Payment Method</option>
-        {paymentMethods.map(method => (
-          <option key={method} value={method}>{method}</option>
-        ))}
-      </select>
+      <MultiSelectDropdown
+        label="Payment Method"
+        options={paymentMethods}
+        selected={filters.paymentMethod || []}
+        onSelectionChange={(values) => handleMultiSelectChange('paymentMethod', values)}
+      />
 
-      
       
       <div className="relative">
         <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />

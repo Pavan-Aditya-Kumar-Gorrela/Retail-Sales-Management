@@ -24,17 +24,54 @@ export const getAllSales = async (req, res) => {
     // Build filter object
     const filter = {};
 
-    if (customerRegion) filter.customerRegion = customerRegion;
-    if (gender) filter.gender = gender;
-    if (productCategory) filter.productCategory = productCategory;
-    if (paymentMethod) filter.paymentMethod = paymentMethod;
-    if (orderStatus) filter.orderStatus = orderStatus;
+    if (customerRegion) filter.customerRegion = { $in: Array.isArray(customerRegion) ? customerRegion : [customerRegion] };
+    if (gender) filter.gender = { $in: Array.isArray(gender) ? gender : [gender] };
+    if (productCategory) filter.productCategory = { $in: Array.isArray(productCategory) ? productCategory : [productCategory] };
+    if (paymentMethod) filter.paymentMethod = { $in: Array.isArray(paymentMethod) ? paymentMethod : [paymentMethod] };
+    if (orderStatus) filter.orderStatus = { $in: Array.isArray(orderStatus) ? orderStatus : [orderStatus] };
     if (tags) filter.tags = { $in: Array.isArray(tags) ? tags : [tags] };
 
-    // Age range filter
+    // Age range filter - handles array of ranges, single range, or comma-separated string
     if (ageRange) {
-      const [minAge, maxAge] = ageRange.split('-').map(Number);
-      filter.age = { $gte: minAge, $lte: maxAge };
+      // Normalize to array of range strings (e.g. ['18-25','26-35'])
+      const ranges = Array.isArray(ageRange)
+        ? ageRange
+        : String(ageRange).split(',').map(s => s.trim()).filter(Boolean);
+
+      const ageConditions = [];
+      for (const range of ranges) {
+        const r = String(range).trim();
+
+        // Open-ended like '46+' => age >= 46
+        if (r.endsWith('+')) {
+          const minStr = r.slice(0, -1).trim();
+          const minAge = Number(minStr);
+          if (Number.isNaN(minAge)) continue;
+          ageConditions.push({ age: { $gte: minAge } });
+          continue;
+        }
+
+        // Range like '18-25'
+        if (r.includes('-')) {
+          const parts = r.split('-').map(s => s.trim());
+          if (parts.length < 2) continue;
+          const minAge = Number(parts[0]);
+          const maxAge = Number(parts[1]);
+          if (Number.isNaN(minAge) || Number.isNaN(maxAge)) continue;
+          ageConditions.push({ age: { $gte: minAge, $lte: maxAge } });
+          continue;
+        }
+
+        // Single number (treat as exact age)
+        const num = Number(r);
+        if (!Number.isNaN(num)) {
+          ageConditions.push({ age: { $gte: num, $lte: num } });
+        }
+      }
+
+      if (ageConditions.length > 0) {
+        filter.$or = filter.$or ? [...filter.$or, ...ageConditions] : ageConditions;
+      }
     }
 
     // Date range filter
@@ -46,11 +83,22 @@ export const getAllSales = async (req, res) => {
 
     // Search term filter (search in customer name, product name, etc.)
     if (searchTerm) {
-      filter.$or = [
+      const searchConditions = [
         { customerName: { $regex: searchTerm, $options: 'i' } },
         { productName: { $regex: searchTerm, $options: 'i' } },
         { transactionId: { $regex: searchTerm, $options: 'i' } }
       ];
+      
+      // Merge with existing $or conditions (age ranges)
+      if (filter.$or && filter.$or.length > 0) {
+        filter.$and = [
+          { $or: filter.$or },
+          { $or: searchConditions }
+        ];
+        delete filter.$or;
+      } else {
+        filter.$or = searchConditions;
+      }
     }
 
     // Pagination

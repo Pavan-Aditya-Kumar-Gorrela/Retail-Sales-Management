@@ -4,7 +4,7 @@ import NavItem from './NavItem';
 
 const Sidebar = ({ isOpen, onClose }) => {
   return (
-    <div className={`bg-gray-200 w-64 min-h-screen shadow-md fixed top-0 left-0 z-10 transition-all duration-300 ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+    <div className={`bg-gray-200 w-64 min-h-screen shadow-md fixed top-0 left-0 z-20 transition-all duration-300 ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center justify-between bg-white p-5 rounded-md border border-gray-300">
           <div className="flex items-center space-x-2">

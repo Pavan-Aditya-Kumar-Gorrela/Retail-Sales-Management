@@ -28,14 +28,14 @@ const FilterPanel = ({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 -z-10">
         {/* Customer Region */}
         <FilterGroup title="Customer Region" icon={<MapPin className="w-4 h-4" />}>
           {regions.map(region => (
             <Checkbox
               key={region}
               label={region}
-              checked={filters.customerRegion === region}
+              checked={filters.customerRegion?.includes(region) || false}
               onChange={() => handleCheckboxChange('customerRegion', region)}
             />
           ))}
@@ -47,7 +47,7 @@ const FilterPanel = ({
             <Checkbox
               key={gender}
               label={gender}
-              checked={filters.gender === gender}
+              checked={filters.gender?.includes(gender) || false}
               onChange={() => handleCheckboxChange('gender', gender)}
             />
           ))}
@@ -55,23 +55,14 @@ const FilterPanel = ({
 
         {/* Age Range */}
         <FilterGroup title="Age Range">
-          <div className="flex gap-2 items-center">
-            <input
-              type="number"
-              placeholder="Min"
-              value={filters.ageRange ? filters.ageRange.split('-')[0] : ''}
-              onChange={(e) => handleCheckboxChange('ageRange', `${e.target.value}-${filters.ageRange?.split('-')[1] || ''}`)}
-              className="w-20 px-2 py-1 border border-slate-300 rounded text-sm"
+          {['18-25', '26-35', '36-45', '46+'].map(range => (
+            <Checkbox
+              key={range}
+              label={range}
+              checked={filters.ageRange?.includes(range) || false}
+              onChange={() => handleCheckboxChange('ageRange', range)}
             />
-            <span className="text-slate-500">to</span>
-            <input
-              type="number"
-              placeholder="Max"
-              value={filters.ageRange ? filters.ageRange.split('-')[1] : ''}
-              onChange={(e) => handleCheckboxChange('ageRange', `${filters.ageRange?.split('-')[0] || ''}-${e.target.value}`)}
-              className="w-20 px-2 py-1 border border-slate-300 rounded text-sm"
-            />
-          </div>
+          ))}
         </FilterGroup>
 
         {/* Product Category */}
@@ -80,7 +71,7 @@ const FilterPanel = ({
             <Checkbox
               key={category}
               label={category}
-              checked={filters.productCategory === category}
+              checked={filters.productCategory?.includes(category) || false}
               onChange={() => handleCheckboxChange('productCategory', category)}
             />
           ))}
@@ -92,7 +83,7 @@ const FilterPanel = ({
             <Checkbox
               key={method}
               label={method}
-              checked={filters.paymentMethod === method}
+              checked={filters.paymentMethod?.includes(method) || false}
               onChange={() => handleCheckboxChange('paymentMethod', method)}
             />
           ))}
