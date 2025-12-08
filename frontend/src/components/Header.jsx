@@ -13,7 +13,7 @@ const Header = ({ title, searchTerm, onSearchChange, onMenuClick }) => {
           >
             <Menu className="w-6 h-6" />
           </button>
-          <h4 className="text-lg font-semibold">{title}</h4>
+          <h4 className="text-lg font-semibold text-black">{title}</h4>
           <div className="w-6"></div>
         </div>
       </header>
@@ -21,7 +21,7 @@ const Header = ({ title, searchTerm, onSearchChange, onMenuClick }) => {
       {/* Desktop header */}
       <header className="bg-white shadow-sm border-b border-gray-200 hidden md:block">
         <div className="px-6 py-4 flex items-center justify-between">
-          <h4 className="text-xl font-semibold">{title}</h4>
+          <h4 className="text-xl font-semibold text-black">{title}</h4>
           <div className="relative w-64">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input

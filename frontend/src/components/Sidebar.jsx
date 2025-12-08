@@ -9,7 +9,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         <div className="flex items-center justify-between bg-white p-5 rounded-md border border-gray-300">
           <div className="flex items-center space-x-2">
             <div className="w-8 h-8 bg-blue-900 rounded flex items-center justify-center text-white font-bold">AY</div>
-            <span className="font-semibold mt-[-18px]">Vault</span>
+            <span className="font-semibold mt-[-18px] text-black">Vault</span>
           </div>
           <button 
             onClick={onClose}
@@ -18,7 +18,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             
          
           </button>
-          <ChevronDown className="w-4 h-4 mt-1"/>
+          <ChevronDown className="w-4 h-4 mt-1 text-black"/>
         </div>
         <div className="text-sm text-gray-500 flex items-center ml-15 mt-[-34px]">
           Anurag Yadav

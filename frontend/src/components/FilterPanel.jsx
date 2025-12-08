@@ -22,7 +22,7 @@ const FilterPanel = ({
         <h3 className="text-lg font-semibold text-slate-900">Filters</h3>
         <button
           onClick={onClearFilters}
-          className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+          className="text-sm text-black hover:text-blue-700 font-medium bg-white"
         >
           Clear All
         </button>
